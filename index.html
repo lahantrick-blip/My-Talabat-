@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Indrajit Working Daily Record in Talabat</title>
+<title>Talabat Office Daily Record System (Multi-ID)</title>
 <style>
 body{font-family:sans-serif;background:#f4f6f8;margin:0;padding:15px;color:#222}
 .card{background:#fff;padding:15px;border-radius:10px;margin-bottom:15px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
@@ -14,45 +14,74 @@ input[readonly]{background:#f0f0f0}
 button{background:#ff5a00;color:#fff;border:none;padding:10px 14px;border-radius:6px;font-weight:bold;margin-top:10px;cursor:pointer}
 button.sec{background:#555}button.del{background:#d93025;padding:5px 8px;font-size:12px;margin:0}
 table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
-th,td{border:1px solid #ddd;padding:6px;text-align:left}th{background:#f8f9fa}
+th,td{border:1px solid #ddd;padding:6px;text-align:left;white-space:nowrap}th{background:#f8f9fa}
 .scroll{overflow-x:auto}
+.search-box{background:#fff8f3;border:2px solid #ff5a00}
+.id-card{background:#f9fafb;border-left:4px solid #ff5a00;padding:10px;margin-top:10px;border-radius:6px;font-size:13px;line-height:1.6}
+.grand-box{background:#137333;color:#fff;padding:12px;border-radius:8px;margin-top:12px;font-size:15px;font-weight:bold}
+.row-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
 </head>
 <body>
+
 <div class="card">
-<h1>Indrajit Working Daily Record in Talabat</h1>
+<h1>Talabat Office Daily Record System</h1>
 <div class="badge" id="status">● Connecting to Cloud...</div>
+</div>
+
+<div class="card search-box">
+<h2>🔍 Search Employee (By Name or ID)</h2>
+<input type="text" id="searchInput" placeholder="Enter Employee Name or ID (e.g. Indrajit or 101)..." oninput="render()">
+<div id="empReport" style="margin-top:10px"></div>
 </div>
 
 <div class="card">
 <h2>Add Daily Record (Password Required)</h2>
+<div class="row-grid">
+  <div><label>Employee ID *</label><input type="text" id="dEmpId" placeholder="e.g. 101"></div>
+  <div><label>Employee Name *</label><input type="text" id="dEmpName" placeholder="e.g. Indrajit"></div>
+</div>
 <label>Date</label><input type="date" id="dDate">
-<label>Total Orders</label><input type="number" id="dOrders" oninput="calc()">
-<label>Per Order Earning (KWD)</label><input type="number" id="dRate" value="0.850" step="0.001" oninput="calc()">
-<label>Total Order Income (KWD)</label><input type="text" id="dOrderInc" readonly>
-<label>Tips (KWD)</label><input type="number" id="dTips" value="0" step="0.001" oninput="calc()">
+<div class="row-grid">
+  <div><label>Total Orders</label><input type="number" id="dOrders" oninput="calc()"></div>
+  <div><label>Per Order Earning (KWD)</label><input type="number" id="dRate" value="0.850" step="0.001" oninput="calc()"></div>
+</div>
+<div class="row-grid">
+  <div><label>Total Order Income (KWD)</label><input type="text" id="dOrderInc" readonly></div>
+  <div><label>Tips (KWD)</label><input type="number" id="dTips" value="0" step="0.001" oninput="calc()"></div>
+</div>
 <label>Total Earning (KWD)</label><input type="text" id="dTotInc" readonly>
-<label>Cash Collected (KWD)</label><input type="number" id="dCashCol" value="0" step="0.001" oninput="calc()">
-<label>Cash Deposited (KWD)</label><input type="number" id="dCashDep" value="0" step="0.001" oninput="calc()">
+<div class="row-grid">
+  <div><label>Cash Collected (KWD)</label><input type="number" id="dCashCol" value="0" step="0.001" oninput="calc()"></div>
+  <div><label>Cash Deposited (KWD)</label><input type="number" id="dCashDep" value="0" step="0.001" oninput="calc()"></div>
+</div>
 <label>Cash Remaining (KWD)</label><input type="text" id="dCashRem" readonly>
 <label>Supervisor Name</label><input type="text" id="dSup">
-<label>Work: Fuel (KWD)</label><input type="number" id="dFuel" value="0" step="0.001" oninput="calc()">
-<label>Work: Bike Maintenance (KWD)</label><input type="number" id="dMaint" value="0" step="0.001" oninput="calc()">
+<div class="row-grid">
+  <div><label>Work: Fuel (KWD)</label><input type="number" id="dFuel" value="0" step="0.001" oninput="calc()"></div>
+  <div><label>Work: Bike Maint. (KWD)</label><input type="number" id="dMaint" value="0" step="0.001" oninput="calc()"></div>
+</div>
 <label>Work: Other Expense Details</label><input type="text" id="dOtherDet">
 <label>Work: Other Expense (KWD)</label><input type="number" id="dOther" value="0" step="0.001" oninput="calc()">
-<label>Total Work Expenses (KWD)</label><input type="text" id="dWorkExp" readonly>
-<label>Work Profit / Loss (KWD)</label><input type="text" id="dProfit" readonly>
+<div class="row-grid">
+  <div><label>Total Work Expenses (KWD)</label><input type="text" id="dWorkExp" readonly></div>
+  <div><label>Work Profit / Loss (KWD)</label><input type="text" id="dProfit" readonly></div>
+</div>
 <button onclick="saveDaily()">Save Daily Record</button>
 <button class="sec" onclick="clearDaily()">Clear</button>
 </div>
 
 <div class="card">
 <h2>Saved Daily Records</h2>
-<div class="scroll"><table id="dTable"><thead><tr><th>Date</th><th>Orders</th><th>Total Earn</th><th>Cash Rem</th><th>Work Exp</th><th>Profit</th><th>Supervisor</th><th>Action</th></tr></thead><tbody></tbody></table></div>
+<div class="scroll"><table id="dTable"><thead><tr><th>Date</th><th>ID</th><th>Name</th><th>Orders</th><th>Earn</th><th>Cash Dep</th><th>Cash Rem</th><th>Work Exp</th><th>Profit</th><th>Sup</th><th>Action</th></tr></thead><tbody></tbody></table></div>
 </div>
 
 <div class="card">
-<h2>Add Personal Expense (Password Required)</h2>
+<h2>Add Personal Expense / Advance (Password Required)</h2>
+<div class="row-grid">
+  <div><label>Employee ID (Optional)</label><input type="text" id="pEmpId" placeholder="e.g. 101"></div>
+  <div><label>Employee Name</label><input type="text" id="pEmpName" placeholder="e.g. Indrajit"></div>
+</div>
 <label>Date</label><input type="date" id="pDate">
 <label>Expense Details</label><input type="text" id="pDet">
 <label>Amount (KWD)</label><input type="number" id="pAmt" step="0.001">
@@ -62,14 +91,14 @@ th,td{border:1px solid #ddd;padding:6px;text-align:left}th{background:#f8f9fa}
 
 <div class="card">
 <h2>Personal Expense History</h2>
-<div class="scroll"><table id="pTable"><thead><tr><th>Date</th><th>Details</th><th>Amount</th><th>Notes</th><th>Action</th></tr></thead><tbody></tbody></table></div>
+<div class="scroll"><table id="pTable"><thead><tr><th>Date</th><th>ID</th><th>Name</th><th>Details</th><th>Amount</th><th>Notes</th><th>Action</th></tr></thead><tbody></tbody></table></div>
 </div>
 
 <div class="card">
-<h2>Monthly Summary</h2>
+<h2>Monthly Office Summary (Filtered by Search)</h2>
 <label>Select Month</label><input type="month" id="mSelect" onchange="render()">
 <div id="mSummary" style="margin-top:10px;font-size:14px;line-height:1.6"></div>
-<button class="sec" onclick="exportCSV()">Export CSV</button>
+<button class="sec" onclick="exportCSV()">Export Filtered CSV</button>
 </div>
 
 <script>
@@ -122,12 +151,24 @@ async function syncCloud(){
 }
 
 function saveDaily(){
+  if(!dEmpId.value.trim() || !dEmpName.value.trim()){
+    alert("Please enter both Employee ID and Employee Name!"); return;
+  }
   if(!checkPass()) return;
   calc();
   data.daily.push({
-    id: Date.now(), date: dDate.value, orders: dOrders.value||0,
-    totInc: dTotInc.value, cashRem: dCashRem.value,
-    workExp: dWorkExp.value, profit: dProfit.value, sup: dSup.value||"-"
+    id: Date.now(),
+    empId: dEmpId.value.trim(),
+    empName: dEmpName.value.trim(),
+    date: dDate.value,
+    orders: dOrders.value||0,
+    totInc: dTotInc.value,
+    cashCol: (+dCashCol.value||0).toFixed(3),
+    cashDep: (+dCashDep.value||0).toFixed(3),
+    cashRem: dCashRem.value,
+    workExp: dWorkExp.value,
+    profit: dProfit.value,
+    sup: dSup.value||"-"
   });
   syncCloud();
 }
@@ -141,8 +182,13 @@ function delDaily(id){
 function savePers(){
   if(!checkPass()) return;
   data.personal.push({
-    id: Date.now(), date: pDate.value, det: pDet.value,
-    amt: (+pAmt.value||0).toFixed(3), note: pNote.value
+    id: Date.now(),
+    empId: pEmpId.value.trim()||"-",
+    empName: pEmpName.value.trim()||"-",
+    date: pDate.value,
+    det: pDet.value,
+    amt: (+pAmt.value||0).toFixed(3),
+    note: pNote.value
   });
   syncCloud();
 }
@@ -156,30 +202,24 @@ function delPers(id){
 function clearDaily(){ dOrders.value=""; dTips.value="0"; dCashCol.value="0"; dCashDep.value="0"; dFuel.value="0"; dMaint.value="0"; dOther.value="0"; calc(); }
 
 function render(){
-  let db = document.querySelector("#dTable tbody"); db.innerHTML="";
-  data.daily.forEach(r=>{
-    db.innerHTML += `<tr><td>${r.date}</td><td>${r.orders}</td><td>${r.totInc}</td><td>${r.cashRem}</td><td>${r.workExp}</td><td>${r.profit}</td><td>${r.sup}</td><td><button class="del" onclick="delDaily(${r.id})">X</button></td></tr>`;
+  let q = document.getElementById('searchInput').value.trim().toLowerCase();
+  let filteredDaily = data.daily.filter(r => {
+    let eName = (r.empName || "Indrajit").toLowerCase();
+    let eId = (r.empId || "Main").toLowerCase();
+    return !q || eName.includes(q) || eId.includes(q);
   });
-  let pb = document.querySelector("#pTable tbody"); pb.innerHTML="";
-  data.personal.forEach(r=>{
-    pb.innerHTML += `<tr><td>${r.date}</td><td>${r.det}</td><td>${r.amt}</td><td>${r.note}</td><td><button class="del" onclick="delPers(${r.id})">X</button></td></tr>`;
-  });
-  let m = document.getElementById('mSelect').value;
-  let md = data.daily.filter(x=>x.date && x.date.startsWith(m));
-  let mp = data.personal.filter(x=>x.date && x.date.startsWith(m));
-  let earn = md.reduce((a,b)=>a+(+b.totInc),0);
-  let wexp = md.reduce((a,b)=>a+(+b.workExp),0);
-  let pexp = mp.reduce((a,b)=>a+(+b.amt),0);
-  let net = earn - wexp - pexp;
-  document.getElementById('mSummary').innerHTML = `<b>Total Orders:</b> ${md.reduce((a,b)=>a+(+b.orders),0)}<br><b>Total Earning:</b> ${earn.toFixed(3)} KWD<br><b>Work Expenses:</b> ${wexp.toFixed(3)} KWD<br><b>Personal Expenses:</b> ${pexp.toFixed(3)} KWD<br><b>Final Net Saving:</b> ${net.toFixed(3)} KWD`;
-}
 
-function exportCSV(){
-  let csv = "Date,Orders,Total Earning,Cash Remaining,Work Expenses,Profit,Supervisor\n";
-  data.daily.forEach(r=>{ csv += `${r.date},${r.orders},${r.totInc},${r.cashRem},${r.workExp},${r.profit},${r.sup}\n`; });
-  let a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,'+encodeURI(csv); a.download = 'Talabat_Record.csv'; a.click();
-}
-loadCloud();
-</script>
-</body>
-</html>
+  let filteredPers = data.personal.filter(r => {
+    let eName = (r.empName || "Indrajit").toLowerCase();
+    let eId = (r.empId || "-").toLowerCase();
+    return !q || eName.includes(q) || eId.includes(q);
+  });
+
+  let repDiv = document.getElementById('empReport');
+  if(!q){
+    repDiv.innerHTML = `<span style="color:#666;font-size:13px">Type an Employee Name or ID above to see their separate ID calculations and total remaining cash.</span>`;
+  } else if(filteredDaily.length === 0){
+    repDiv.innerHTML = `<span style="color:#d93025;font-size:13px"><b>No records found for "${q}".</b></span>`;
+  } else {
+    let idGroups = {};
+    let matchedNames = new Set();

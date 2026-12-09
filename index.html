@@ -1,110 +1,185 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102a43">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Indrajit Working Daily Record in Talabat</title>
 <style>
-:root{--navy:#102a43;--blue:#1769aa;--bg:#f3f6fa;--card:#fff;--text:#172b4d;--muted:#62748a;--line:#dce4ed;--green:#16845b;--red:#c43d3d}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,Arial}
-header{background:var(--navy);color:white;padding:18px max(16px,calc((100% - 1200px)/2));}
-h1{font-size:22px;margin:0 0 4px}header p{margin:0;color:#d7e5f2;font-size:13px}
-main{max-width:1200px;margin:auto;padding:16px}
-.tabs{display:flex;gap:8px;overflow:auto;margin:0 0 16px}.tabs button{border:1px solid var(--line);background:#fff;color:var(--text);padding:11px 16px;border-radius:10px;white-space:nowrap;font-weight:650}
-.tabs button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
-.panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #102a4308}
-h2{font-size:18px;margin:0 0 12px}.hint{font-size:12px;color:var(--muted);margin:-5px 0 14px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-label{display:block;font-size:12px;font-weight:650;color:#52657a;margin-bottom:5px}
-input,textarea,select{width:100%;padding:11px 10px;border:1px solid #cbd6e2;border-radius:8px;background:#fff;color:var(--text);font:inherit;min-width:0}
-input:focus,textarea:focus,select:focus{outline:2px solid #b7d8f5;border-color:var(--blue)}
-.field{min-width:0}.readonly{background:#eef3f8;font-weight:700}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-button.primary,button.secondary,button.danger{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer}
-.primary{background:var(--blue);color:white}.secondary{background:#e8eef5;color:var(--navy)}.danger{background:#fdeaea;color:var(--red)}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.metric{background:#f5f8fc;border:1px solid var(--line);border-radius:11px;padding:12px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{font-size:19px;display:block;margin-top:4px}
-.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;min-width:850px;background:#fff}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:12px;white-space:nowrap}th{background:#edf3f8;color:#334e68;position:sticky;top:0}td.num{text-align:right;font-variant-numeric:tabular-nums}
-.empty{text-align:center;color:var(--muted);padding:24px}
-.monthbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.monthbar .field{width:190px}
-.note{font-size:12px;color:var(--muted);line-height:1.5}
-@media(max-width:720px){main{padding:11px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:16px}h1{font-size:20px}}
-@media(max-width:420px){.grid{grid-template-columns:1fr}.metric strong{font-size:17px}}
-@media print{header,.tabs,.actions,.monthbar button{display:none!important}body{background:#fff}main{max-width:none;padding:0}.panel{display:none!important}.panel.active{display:block!important}.card{box-shadow:none;break-inside:avoid}.tablewrap{overflow:visible}table{min-width:0}th,td{font-size:9px;padding:5px}}
-</style></head>
+body{font-family:sans-serif;background:#f4f6f8;margin:0;padding:15px;color:#222}
+.card{background:#fff;padding:15px;border-radius:10px;margin-bottom:15px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
+h1{font-size:20px;margin:0 0 5px}h2{font-size:16px;margin:0 0 10px;border-bottom:1px solid #eee;padding-bottom:5px}
+.badge{display:inline-block;background:#e6f4ea;color:#137333;padding:4px 10px;border-radius:15px;font-size:12px;font-weight:bold;margin-bottom:10px}
+label{display:block;font-size:13px;margin:8px 0 3px;font-weight:bold}
+input{width:100%;padding:8px;box-sizing:border-box;border:1px solid #ccc;border-radius:6px;font-size:14px}
+input[readonly]{background:#f0f0f0}
+button{background:#ff5a00;color:#fff;border:none;padding:10px 14px;border-radius:6px;font-weight:bold;margin-top:10px;cursor:pointer}
+button.sec{background:#555}button.del{background:#d93025;padding:5px 8px;font-size:12px;margin:0}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+th,td{border:1px solid #ddd;padding:6px;text-align:left}th{background:#f8f9fa}
+.scroll{overflow-x:auto}
+</style>
+</head>
 <body>
-<header><h1>Indrajit Working Daily Record in Talabat</h1><p>Daily income · Work expenses · Personal expenses · Final savings (KWD)</p></header>
-<main>
-<nav class="tabs">
-<button class="active" data-tab="daily">Daily Record</button><button data-tab="personal">Personal Expenses</button><button data-tab="summary">Monthly Summary</button>
-</nav>
-<section id="daily" class="panel active">
-<div class="card"><h2>Add / Update Daily Record</h2><p class="hint">Enter your daily details. Calculations happen automatically.</p>
-<div class="grid">
-<div class="field"><label>Date</label><input id="date" type="date"></div>
-<div class="field"><label>Total Orders</label><input id="orders" type="number" min="0" step="1" placeholder="0"></div>
-<div class="field"><label>Per Order Earning (KWD)</label><input id="rate" type="number" min="0" step=".001" value="0.850"></div>
-<div class="field"><label>Total Order Income (KWD)</label><input id="orderIncome" class="readonly" readonly></div>
-<div class="field"><label>Tips (KWD)</label><input id="tips" type="number" min="0" step=".001" value="0"></div>
-<div class="field"><label>Total Earning (KWD)</label><input id="earning" class="readonly" readonly></div>
-<div class="field"><label>Cash Collected (KWD)</label><input id="cashCollected" type="number" step=".001" value="0"></div>
-<div class="field"><label>Cash Deposited (KWD)</label><input id="cashDeposited" type="number" step=".001" value="0"></div>
-<div class="field"><label>Supervisor Name</label><input id="supervisor" placeholder="Name"></div>
-<div class="field"><label>Cash Remaining (KWD)</label><input id="cashRemaining" class="readonly" readonly></div>
-<div class="field"><label>Work: Fuel (KWD)</label><input id="fuel" type="number" step=".001" value="0"></div>
-<div class="field"><label>Work: Bike Maintenance (KWD)</label><input id="bike" type="number" step=".001" value="0"></div>
-<div class="field"><label>Work: Other Expense Details</label><input id="otherDetails" placeholder="Description"></div>
-<div class="field"><label>Work: Other Expense (KWD)</label><input id="otherAmount" type="number" step=".001" value="0"></div>
-<div class="field"><label>Total Work Expenses (KWD)</label><input id="workExpenses" class="readonly" readonly></div>
-<div class="field"><label>Work Profit / Loss (KWD)</label><input id="workProfit" class="readonly" readonly></div>
-<div class="field"><label>Personal Expenses (KWD) — linked from expenses below</label><input id="personalTotal" class="readonly" readonly></div>
-<div class="field"><label>Final Saving / Loss (KWD)</label><input id="finalSaving" class="readonly" readonly></div>
-</div><div class="actions"><button class="primary" id="saveDaily">Save Daily Record</button><button class="secondary" id="clearDaily">Clear Form</button><button class="secondary" onclick="window.print()">Print</button></div>
-<p class="note">Formula: Total order income = orders × rate; Total earning = order income + tips; Work profit = total earning − work expenses; Final saving = work profit − personal expenses. Cash remaining is tracked separately and is not added to earnings.</p>
+<div class="card">
+<h1>Indrajit Working Daily Record in Talabat</h1>
+<div class="badge" id="status">● Connecting to Cloud...</div>
 </div>
-<div class="card"><h2>Saved Daily Records</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Orders</th><th>Order income</th><th>Tips</th><th>Total earning</th><th>Cash remaining</th><th>Work expenses</th><th>Work profit</th><th>Personal expenses</th><th>Final saving</th><th>Action</th></tr></thead><tbody id="dailyRows"></tbody></table></div></div>
-</section>
-<section id="personal" class="panel">
-<div class="card"><h2>Add Personal Expense</h2><div class="grid">
-<div class="field"><label>Date</label><input id="pDate" type="date"></div><div class="field"><label>Expense Details</label><input id="pDetails" placeholder="Food, phone, etc."></div><div class="field"><label>Amount (KWD)</label><input id="pAmount" type="number" min="0" step=".001" placeholder="0.000"></div><div class="field"><label>Notes</label><input id="pNotes" placeholder="Optional"></div>
-</div><div class="actions"><button class="primary" id="savePersonal">Save Personal Expense</button><button class="secondary" id="clearPersonal">Clear</button></div></div>
-<div class="card"><h2>Personal Expense History</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Details</th><th>Amount (KWD)</th><th>Notes</th><th>Action</th></tr></thead><tbody id="personalRows"></tbody></table></div></div>
-</section>
-<section id="summary" class="panel">
-<div class="card"><div class="monthbar"><div class="field"><label>Select Month</label><input id="month" type="month"></div><button class="primary" id="refreshSummary">Update Summary</button><button class="secondary" onclick="window.print()">Print Summary</button><button class="secondary" id="exportData">Export CSV</button></div></div>
-<div class="card"><h2>Monthly Summary</h2><div class="cards" id="metrics"></div></div>
-<div class="card"><h2>Calculation Details</h2><div id="summaryDetails"></div><p class="note">Personal expenses are included in final saving and remain separate from work expenses. Cash collected and deposited are tracked separately.</p></div>
-</section>
-</main>
+
+<div class="card">
+<h2>Add Daily Record (Password Required)</h2>
+<label>Date</label><input type="date" id="dDate">
+<label>Total Orders</label><input type="number" id="dOrders" oninput="calc()">
+<label>Per Order Earning (KWD)</label><input type="number" id="dRate" value="0.850" step="0.001" oninput="calc()">
+<label>Total Order Income (KWD)</label><input type="text" id="dOrderInc" readonly>
+<label>Tips (KWD)</label><input type="number" id="dTips" value="0" step="0.001" oninput="calc()">
+<label>Total Earning (KWD)</label><input type="text" id="dTotInc" readonly>
+<label>Cash Collected (KWD)</label><input type="number" id="dCashCol" value="0" step="0.001" oninput="calc()">
+<label>Cash Deposited (KWD)</label><input type="number" id="dCashDep" value="0" step="0.001" oninput="calc()">
+<label>Cash Remaining (KWD)</label><input type="text" id="dCashRem" readonly>
+<label>Supervisor Name</label><input type="text" id="dSup">
+<label>Work: Fuel (KWD)</label><input type="number" id="dFuel" value="0" step="0.001" oninput="calc()">
+<label>Work: Bike Maintenance (KWD)</label><input type="number" id="dMaint" value="0" step="0.001" oninput="calc()">
+<label>Work: Other Expense Details</label><input type="text" id="dOtherDet">
+<label>Work: Other Expense (KWD)</label><input type="number" id="dOther" value="0" step="0.001" oninput="calc()">
+<label>Total Work Expenses (KWD)</label><input type="text" id="dWorkExp" readonly>
+<label>Work Profit / Loss (KWD)</label><input type="text" id="dProfit" readonly>
+<button onclick="saveDaily()">Save Daily Record</button>
+<button class="sec" onclick="clearDaily()">Clear</button>
+</div>
+
+<div class="card">
+<h2>Saved Daily Records</h2>
+<div class="scroll"><table id="dTable"><thead><tr><th>Date</th><th>Orders</th><th>Total Earn</th><th>Cash Rem</th><th>Work Exp</th><th>Profit</th><th>Supervisor</th><th>Action</th></tr></thead><tbody></tbody></table></div>
+</div>
+
+<div class="card">
+<h2>Add Personal Expense (Password Required)</h2>
+<label>Date</label><input type="date" id="pDate">
+<label>Expense Details</label><input type="text" id="pDet">
+<label>Amount (KWD)</label><input type="number" id="pAmt" step="0.001">
+<label>Notes</label><input type="text" id="pNote">
+<button onclick="savePers()">Save Personal Expense</button>
+</div>
+
+<div class="card">
+<h2>Personal Expense History</h2>
+<div class="scroll"><table id="pTable"><thead><tr><th>Date</th><th>Details</th><th>Amount</th><th>Notes</th><th>Action</th></tr></thead><tbody></tbody></table></div>
+</div>
+
+<div class="card">
+<h2>Monthly Summary</h2>
+<label>Select Month</label><input type="month" id="mSelect" onchange="render()">
+<div id="mSummary" style="margin-top:10px;font-size:14px;line-height:1.6"></div>
+<button class="sec" onclick="exportCSV()">Export CSV</button>
+</div>
+
 <script>
-const $=id=>document.getElementById(id), num=id=>Number($(id).value)||0, money=n=>(Number(n)||0).toFixed(3);
-let daily=JSON.parse(localStorage.getItem('talabat_daily_v1')||'[]'), personal=JSON.parse(localStorage.getItem('talabat_personal_v1')||'[]'), editing=null;
-const today=()=>new Date().toISOString().slice(0,10);
-$('date').value=today();$('pDate').value=today();$('month').value=today().slice(0,7);
-function personalFor(date){return personal.filter(x=>x.date===date).reduce((s,x)=>s+x.amount,0)}
+const DB = "https://firebaseio.com";
+const PASS = "1234";
+let data = { daily: [], personal: [] };
+
+document.getElementById('dDate').valueAsDate = new Date();
+document.getElementById('pDate').valueAsDate = new Date();
+document.getElementById('mSelect').value = new Date().toISOString().slice(0,7);
+
 function calc(){
- let order=num('orders')*num('rate'), earning=order+num('tips'), cash=num('cashCollected')-num('cashDeposited'), work=num('fuel')+num('bike')+num('otherAmount'), profit=earning-work, pe=personalFor($('date').value), final=profit-pe;
- $('orderIncome').value=money(order);$('earning').value=money(earning);$('cashRemaining').value=money(cash);$('workExpenses').value=money(work);$('workProfit').value=money(profit);$('personalTotal').value=money(pe);$('finalSaving').value=money(final);
- return {orderIncome:order,earning,cashRemaining:cash,workExpenses:work,workProfit:profit,personalExpenses:pe,finalSaving:final};
+  let o = +document.getElementById('dOrders').value||0;
+  let r = +document.getElementById('dRate').value||0;
+  let t = +document.getElementById('dTips').value||0;
+  let cc = +document.getElementById('dCashCol').value||0;
+  let cd = +document.getElementById('dCashDep').value||0;
+  let f = +document.getElementById('dFuel').value||0;
+  let m = +document.getElementById('dMaint').value||0;
+  let ot = +document.getElementById('dOther').value||0;
+  let oi = o*r, ti = oi+t, cr = cc-cd, we = f+m+ot, pr = ti-we;
+  document.getElementById('dOrderInc').value = oi.toFixed(3);
+  document.getElementById('dTotInc').value = ti.toFixed(3);
+  document.getElementById('dCashRem').value = cr.toFixed(3);
+  document.getElementById('dWorkExp').value = we.toFixed(3);
+  document.getElementById('dProfit').value = pr.toFixed(3);
 }
-['date','orders','rate','tips','cashCollected','cashDeposited','fuel','bike','otherAmount'].forEach(id=>$(id).addEventListener('input',calc));
-$('date').addEventListener('change',calc);
-function persist(){localStorage.setItem('talabat_daily_v1',JSON.stringify(daily));localStorage.setItem('talabat_personal_v1',JSON.stringify(personal))}
-function resetDaily(){editing=null;['orders','tips','cashCollected','cashDeposited','supervisor','fuel','bike','otherDetails','otherAmount'].forEach(id=>$(id).value='');$('rate').value='.850';$('date').value=today();calc();$('saveDaily').textContent='Save Daily Record'}
-$('saveDaily').onclick=()=>{let date=$('date').value;if(!date){alert('Please select a date.');return}let c=calc(),item={date,orders:num('orders'),rate:num('rate'),tips:num('tips'),cashCollected:num('cashCollected'),cashDeposited:num('cashDeposited'),supervisor:$('supervisor').value,fuel:num('fuel'),bike:num('bike'),otherDetails:$('otherDetails').value,otherAmount:num('otherAmount'),...c};if(editing!==null)daily[editing]=item;else daily.push(item);daily.sort((a,b)=>a.date.localeCompare(b.date));persist();render();resetDaily();};
-$('clearDaily').onclick=resetDaily;
-function render(){let body=$('dailyRows');body.innerHTML='';if(!daily.length){body.innerHTML='<tr><td colspan="11" class="empty">No daily records yet.</td></tr>'}daily.forEach((x,i)=>{let tr=document.createElement('tr');let vals=[x.date,x.orders,money(x.orderIncome),money(x.tips),money(x.earning),money(x.cashRemaining),money(x.workExpenses),money(x.workProfit),money(x.personalExpenses),money(x.finalSaving)];tr.innerHTML=vals.map((v,j)=>`<td class="${j>1?'num':''}">${v}</td>`).join('')+`<td><button class="secondary" data-edit="${i}">Edit</button> <button class="danger" data-del="${i}">Delete</button></td>`;body.appendChild(tr)});$('personalRows').innerHTML='';if(!personal.length)$('personalRows').innerHTML='<tr><td colspan="5" class="empty">No personal expenses yet.</td></tr>';personal.forEach((x,i)=>{let tr=document.createElement('tr');tr.innerHTML=`<td>${x.date}</td><td>${esc(x.details)}</td><td class="num">${money(x.amount)}</td><td>${esc(x.notes)}</td><td><button class="danger" data-pdel="${i}">Delete</button></td>`;$('personalRows').appendChild(tr)});summary()}
-function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('dailyRows').onclick=e=>{let i=e.target.dataset.edit;if(i!==undefined){let x=daily[+i];editing=+i;for(let [k,id] of Object.entries({date:'date',orders:'orders',rate:'rate',tips:'tips',cashCollected:'cashCollected',cashDeposited:'cashDeposited',supervisor:'supervisor',fuel:'fuel',bike:'bike',otherDetails:'otherDetails',otherAmount:'otherAmount'}))$(id).value=x[k]??'';calc();$('saveDaily').textContent='Update Daily Record';window.scrollTo({top:0,behavior:'smooth'})}let d=e.target.dataset.del;if(d!==undefined&&confirm('Delete this daily record?')){daily.splice(+d,1);persist();render()}}
-$('savePersonal').onclick=()=>{if(!$('pDate').value||!$('pDetails').value.trim()||num('pAmount')<=0){alert('Enter date, details and an amount greater than zero.');return}personal.push({date:$('pDate').value,details:$('pDetails').value,amount:num('pAmount'),notes:$('pNotes').value});personal.sort((a,b)=>a.date.localeCompare(b.date));persist();render();$('pDetails').value='';$('pAmount').value='';$('pNotes').value='';calc()}
-$('clearPersonal').onclick=()=>{$('pDate').value=today();$('pDetails').value='';$('pAmount').value='';$('pNotes').value=''}
-$('personalRows').onclick=e=>{let i=e.target.dataset.pdel;if(i!==undefined&&confirm('Delete this personal expense?')){personal.splice(+i,1);persist();render();calc()}}
-function summary(){let m=$('month').value||today().slice(0,7),ds=daily.filter(x=>x.date.startsWith(m)),ps=personal.filter(x=>x.date.startsWith(m));let sum=(arr,k)=>arr.reduce((s,x)=>s+(Number(x[k])||0),0);let total={orders:sum(ds,'orders'),orderIncome:sum(ds,'orderIncome'),tips:sum(ds,'tips'),earning:sum(ds,'earning'),cashCollected:sum(ds,'cashCollected'),cashDeposited:sum(ds,'cashDeposited'),cashRemaining:sum(ds,'cashRemaining'),fuel:sum(ds,'fuel'),bike:sum(ds,'bike'),other:sum(ds,'otherAmount'),workExpenses:sum(ds,'workExpenses'),workProfit:sum(ds,'workProfit'),personal:sum(ps,'amount')};total.final=total.workProfit-total.personal;
-let metrics=[['Total Earning',total.earning],['Work Expenses',total.workExpenses],['Work Profit / Loss',total.workProfit],['Personal Expenses',total.personal],['FINAL SAVING / LOSS',total.final],['Cash Remaining',total.cashRemaining],['Total Orders',total.orders]];
-$('metrics').innerHTML=metrics.map(([a,b])=>`<div class="metric"><small>${a}</small><strong>${typeof b==='number'&&a!=='Total Orders'?money(b)+' KWD':b}</strong></div>`).join('');
-$('summaryDetails').innerHTML=`<div class="tablewrap"><table style="min-width:0"><tbody>${[['Total Orders',total.orders],['Total Order Income',money(total.orderIncome)+' KWD'],['Tips',money(total.tips)+' KWD'],['Total Earning',money(total.earning)+' KWD'],['Cash Collected',money(total.cashCollected)+' KWD'],['Cash Deposited',money(total.cashDeposited)+' KWD'],['Cash Remaining',money(total.cashRemaining)+' KWD'],['Fuel',money(total.fuel)+' KWD'],['Bike Maintenance',money(total.bike)+' KWD'],['Other Work Expense',money(total.other)+' KWD'],['Total Work Expenses',money(total.workExpenses)+' KWD'],['Work Profit / Loss',money(total.workProfit)+' KWD'],['Personal Expenses',money(total.personal)+' KWD'],['FINAL SAVING / LOSS',money(total.final)+' KWD']].map(([a,b])=>`<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</tbody></table></div>`}
-$('refreshSummary').onclick=summary;$('month').onchange=summary;
-$('exportData').onclick=()=>{let lines=[['Type','Date','Details','Amount KWD','Notes'],...daily.map(x=>['Daily',x.date,`Orders ${x.orders}; earnings ${money(x.earning)}; work profit ${money(x.workProfit)}; final saving ${money(x.finalSaving)}`,money(x.finalSaving),x.supervisor]),...personal.map(x=>['Personal',x.date,x.details,money(x.amount),x.notes])];let csv=lines.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='Indrajit_Talabat_Daily_Record.csv';a.click();URL.revokeObjectURL(a.href)};
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='summary')summary()});
-calc();render();
-</script></body></html>
+
+function checkPass(){
+  let p = prompt("Enter Secret Password to Save/Delete:");
+  if(p !== PASS){ alert("Wrong Password!"); return false; }
+  return true;
+}
+
+async function loadCloud(){
+  try{
+    let res = await fetch(DB + "/records.json");
+    let json = await res.json();
+    if(json){ data.daily = json.daily||[]; data.personal = json.personal||[]; }
+    document.getElementById('status').innerText = "● Online Cloud Synced (Live Data)";
+    render();
+  }catch(e){ document.getElementById('status').innerText = "● Offline / Sync Error"; }
+}
+
+async function syncCloud(){
+  document.getElementById('status').innerText = "● Saving to Cloud...";
+  await fetch(DB + "/records.json", { method:"PUT", body: JSON.stringify(data) });
+  document.getElementById('status').innerText = "● Online Cloud Synced (Live Data)";
+  render();
+}
+
+function saveDaily(){
+  if(!checkPass()) return;
+  calc();
+  data.daily.push({
+    id: Date.now(), date: dDate.value, orders: dOrders.value||0,
+    totInc: dTotInc.value, cashRem: dCashRem.value,
+    workExp: dWorkExp.value, profit: dProfit.value, sup: dSup.value||"-"
+  });
+  syncCloud();
+}
+
+function delDaily(id){
+  if(!checkPass()) return;
+  data.daily = data.daily.filter(x => x.id !== id);
+  syncCloud();
+}
+
+function savePers(){
+  if(!checkPass()) return;
+  data.personal.push({
+    id: Date.now(), date: pDate.value, det: pDet.value,
+    amt: (+pAmt.value||0).toFixed(3), note: pNote.value
+  });
+  syncCloud();
+}
+
+function delPers(id){
+  if(!checkPass()) return;
+  data.personal = data.personal.filter(x => x.id !== id);
+  syncCloud();
+}
+
+function clearDaily(){ dOrders.value=""; dTips.value="0"; dCashCol.value="0"; dCashDep.value="0"; dFuel.value="0"; dMaint.value="0"; dOther.value="0"; calc(); }
+
+function render(){
+  let db = document.querySelector("#dTable tbody"); db.innerHTML="";
+  data.daily.forEach(r=>{
+    db.innerHTML += `<tr><td>${r.date}</td><td>${r.orders}</td><td>${r.totInc}</td><td>${r.cashRem}</td><td>${r.workExp}</td><td>${r.profit}</td><td>${r.sup}</td><td><button class="del" onclick="delDaily(${r.id})">X</button></td></tr>`;
+  });
+  let pb = document.querySelector("#pTable tbody"); pb.innerHTML="";
+  data.personal.forEach(r=>{
+    pb.innerHTML += `<tr><td>${r.date}</td><td>${r.det}</td><td>${r.amt}</td><td>${r.note}</td><td><button class="del" onclick="delPers(${r.id})">X</button></td></tr>`;
+  });
+  let m = document.getElementById('mSelect').value;
+  let md = data.daily.filter(x=>x.date && x.date.startsWith(m));
+  let mp = data.personal.filter(x=>x.date && x.date.startsWith(m));
+  let earn = md.reduce((a,b)=>a+(+b.totInc),0);
+  let wexp = md.reduce((a,b)=>a+(+b.workExp),0);
+  let pexp = mp.reduce((a,b)=>a+(+b.amt),0);
+  let net = earn - wexp - pexp;
+  document.getElementById('mSummary').innerHTML = `<b>Total Orders:</b> ${md.reduce((a,b)=>a+(+b.orders),0)}<br><b>Total Earning:</b> ${earn.toFixed(3)} KWD<br><b>Work Expenses:</b> ${wexp.toFixed(3)} KWD<br><b>Personal Expenses:</b> ${pexp.toFixed(3)} KWD<br><b>Final Net Saving:</b> ${net.toFixed(3)} KWD`;
+}
+
+function exportCSV(){
+  let csv = "Date,Orders,Total Earning,Cash Remaining,Work Expenses,Profit,Supervisor\n";
+  data.daily.forEach(r=>{ csv += `${r.date},${r.orders},${r.totInc},${r.cashRem},${r.workExp},${r.profit},${r.sup}\n`; });
+  let a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,'+encodeURI(csv); a.download = 'Talabat_Record.csv'; a.click();
+}
+loadCloud();
+</script>
+</body>
+</html>

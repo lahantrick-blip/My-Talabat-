@@ -23,7 +23,6 @@ th,td{border:1px solid #ddd;padding:6px;text-align:left;white-space:nowrap}th{ba
 </style>
 </head>
 <body>
-
 <div class="card">
 <h1>Talabat Office Daily Record System</h1>
 <div class="badge" id="status">● Connecting to Cloud...</div>
@@ -70,7 +69,6 @@ th,td{border:1px solid #ddd;padding:6px;text-align:left;white-space:nowrap}th{ba
 <button onclick="saveDaily()">Save Daily Record</button>
 <button class="sec" onclick="clearDaily()">Clear</button>
 </div>
-
 <div class="card">
 <h2>Saved Daily Records</h2>
 <div class="scroll"><table id="dTable"><thead><tr><th>Date</th><th>ID</th><th>Name</th><th>Orders</th><th>Earn</th><th>Cash Dep</th><th>Cash Rem</th><th>Work Exp</th><th>Profit</th><th>Sup</th><th>Action</th></tr></thead><tbody></tbody></table></div>
@@ -100,7 +98,6 @@ th,td{border:1px solid #ddd;padding:6px;text-align:left;white-space:nowrap}th{ba
 <div id="mSummary" style="margin-top:10px;font-size:14px;line-height:1.6"></div>
 <button class="sec" onclick="exportCSV()">Export Filtered CSV</button>
 </div>
-
 <script>
 const DB = "https://talabat-record-default-rtdb.firebaseio.com";
 const PASS = "1234";
@@ -136,18 +133,34 @@ function checkPass(){
 async function loadCloud(){
   try{
     let res = await fetch(DB + "/records.json");
+    if(!res.ok) throw new Error("Network error");
     let json = await res.json();
-    if(json){ data.daily = json.daily||[]; data.personal = json.personal||[]; }
+    if(json){
+      data.daily = Array.isArray(json.daily) ? json.daily : Object.values(json.daily || {});
+      data.personal = Array.isArray(json.personal) ? json.personal : Object.values(json.personal || {});
+    }
+    document.getElementById('status').innerText = "● Online Cloud Synced (Live Data)";
+    document.getElementById('status').style.background = "#e6f4ea";
+    document.getElementById('status').style.color = "#137333";
+    render();
+  }catch(e){
+    document.getElementById('status').innerText = "● Offline / Database URL Error";
+    document.getElementById('status').style.background = "#fce8e6";
+    document.getElementById('status').style.color = "#d93025";
+    render();
+  }
+}
+async function syncCloud(){
+  try{
+    document.getElementById('status').innerText = "● Saving to Cloud...";
+    let res = await fetch(DB + "/records.json", { method:"PUT", body: JSON.stringify(data) });
+    if(!res.ok) throw new Error("Save failed");
     document.getElementById('status').innerText = "● Online Cloud Synced (Live Data)";
     render();
-  }catch(e){ document.getElementById('status').innerText = "● Offline / Sync Error"; }
-}
-
-async function syncCloud(){
-  document.getElementById('status').innerText = "● Saving to Cloud...";
-  await fetch(DB + "/records.json", { method:"PUT", body: JSON.stringify(data) });
-  document.getElementById('status').innerText = "● Online Cloud Synced (Live Data)";
-  render();
+  }catch(e){
+    alert("Cloud mein save nahi ho paya! Firebase URL ya Rules check karein.");
+    document.getElementById('status').innerText = "● Sync Error";
+  }
 }
 
 function saveDaily(){
@@ -199,8 +212,10 @@ function delPers(id){
   syncCloud();
 }
 
-function clearDaily(){ dOrders.value=""; dTips.value="0"; dCashCol.value="0"; dCashDep.value="0"; dFuel.value="0"; dMaint.value="0"; dOther.value="0"; calc(); }
-
+function clearDaily(){
+  dOrders.value=""; dTips.value="0"; dCashCol.value="0";
+  dCashDep.value="0"; dFuel.value="0"; dMaint.value="0"; dOther.value="0"; calc();
+}
 function render(){
   let q = document.getElementById('searchInput').value.trim().toLowerCase();
   let filteredDaily = data.daily.filter(r => {
@@ -218,8 +233,94 @@ function render(){
   let repDiv = document.getElementById('empReport');
   if(!q){
     repDiv.innerHTML = `<span style="color:#666;font-size:13px">Type an Employee Name or ID above to see their separate ID calculations and total remaining cash.</span>`;
-  } else if(filteredDaily.length === 0){
+  } else if(filteredDaily.length === 0 && filteredPers.length === 0){
     repDiv.innerHTML = `<span style="color:#d93025;font-size:13px"><b>No records found for "${q}".</b></span>`;
   } else {
     let idGroups = {};
-    let matchedNames = new Set();
+    let totalCashRemAll = 0;
+    let totalEarnAll = 0;
+
+    filteredDaily.forEach(r => {
+      let idKey = r.empId || "Main";
+      if(!idGroups[idKey]) idGroups[idKey] = { name: r.empName || "-", orders: 0, earn: 0, cashCol: 0, cashDep: 0, cashRem: 0 };
+      idGroups[idKey].orders += (+r.orders || 0);
+      idGroups[idKey].earn += (+r.totInc || 0);
+      idGroups[idKey].cashCol += (+r.cashCol || 0);
+      idGroups[idKey].cashDep += (+r.cashDep || 0);
+      idGroups[idKey].cashRem += (+r.cashRem || 0);
+      totalCashRemAll += (+r.cashRem || 0);
+      totalEarnAll += (+r.totInc || 0);
+    });
+
+    let persTotal = filteredPers.reduce((sum, p) => sum + (+p.amt || 0), 0);
+
+    let html = "";
+    for(let id in idGroups){
+      let g = idGroups[id];
+      html += `<div class="id-card">
+        <b>ID: ${id}</b> (${g.name})<br>
+        Orders: <b>${g.orders}</b> | Earning: <b>${g.earn.toFixed(3)} KWD</b><br>
+        Cash Collected: ${g.cashCol.toFixed(3)} | Deposited: ${g.cashDep.toFixed(3)} | <b>Remaining Cash: ${g.cashRem.toFixed(3)} KWD</b>
+      </div>`;
+    }
+    html += `<div class="grand-box">
+      Total Combined Earning: ${totalEarnAll.toFixed(3)} KWD<br>
+      Total Remaining Cash (All IDs): ${totalCashRemAll.toFixed(3)} KWD<br>
+      Personal Advance/Exp: ${persTotal.toFixed(3)} KWD
+    </div>`;
+    repDiv.innerHTML = html;
+  }
+
+  let dBody = document.querySelector('#dTable tbody');
+  dBody.innerHTML = filteredDaily.slice().reverse().map(r => `<tr>
+    <td>${r.date}</td><td><b>${r.empId||"-"}</b></td><td>${r.empName||"-"}</td>
+    <td>${r.orders}</td><td>${r.totInc}</td><td>${r.cashDep}</td>
+    <td><b>${r.cashRem}</b></td><td>${r.workExp}</td><td>${r.profit}</td><td>${r.sup}</td>
+    <td><button class="del" onclick="delDaily(${r.id})">X</button></td>
+  </tr>`).join('');
+
+  let pBody = document.querySelector('#pTable tbody');
+  pBody.innerHTML = filteredPers.slice().reverse().map(r => `<tr>
+    <td>${r.date}</td><td>${r.empId||"-"}</td><td>${r.empName||"-"}</td>
+    <td>${r.det}</td><td><b>${r.amt}</b></td><td>${r.note}</td>
+    <td><button class="del" onclick="delPers(${r.id})">X</button></td>
+  </tr>`).join('');
+
+  let selMonth = document.getElementById('mSelect').value;
+  let mDaily = filteredDaily.filter(r => (r.date||"").startsWith(selMonth));
+  let mPers = filteredPers.filter(r => (r.date||"").startsWith(selMonth));
+
+  let mOrders = mDaily.reduce((s,r)=>s+(+r.orders||0),0);
+  let mEarn = mDaily.reduce((s,r)=>s+(+r.totInc||0),0);
+  let mRem = mDaily.reduce((s,r)=>s+(+r.cashRem||0),0);
+  let mExp = mDaily.reduce((s,r)=>s+(+r.workExp||0),0);
+  let mProf = mDaily.reduce((s,r)=>s+(+r.profit||0),0);
+  let mPersAmt = mPers.reduce((s,r)=>s+(+r.amt||0),0);
+
+  document.getElementById('mSummary').innerHTML = `
+    Total Orders: <b>${mOrders}</b><br>
+    Total Earning: <b>${mEarn.toFixed(3)} KWD</b><br>
+    Total Cash Remaining: <b>${mRem.toFixed(3)} KWD</b><br>
+    Total Work Expenses: <b>${mExp.toFixed(3)} KWD</b><br>
+    Net Work Profit: <b>${mProf.toFixed(3)} KWD</b><br>
+    Personal Expenses/Advance: <b>${mPersAmt.toFixed(3)} KWD</b>
+  `;
+}
+
+function exportCSV(){
+  let rows = [["Date","ID","Name","Orders","Earning","Cash Collected","Cash Deposited","Cash Remaining","Work Expense","Profit","Supervisor"]];
+  data.daily.forEach(r => {
+    rows.push([r.date, r.empId, r.empName, r.orders, r.totInc, r.cashCol, r.cashDep, r.cashRem, r.workExp, r.profit, r.sup]);
+  });
+  let csv = rows.map(e => e.join(",")).join("\n");
+  let blob = new Blob([csv], {type: 'text/csv'});
+  let a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = "Talabat_Records.csv";
+  a.click();
+}
+
+loadCloud();
+</script>
+</body>
+</html>
